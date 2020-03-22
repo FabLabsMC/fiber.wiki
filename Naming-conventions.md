@@ -35,3 +35,11 @@ public class UppercaseConvention implements SettingNamingConvention {
 
 }
 ```
+
+Afterwards, you can just start using it like any other naming convention:
+```java
+@Settings(namingConvention = UppercaseConvention.class)
+public class MyConfiguration {
+    private int fooBar = 5;
+}
+```
