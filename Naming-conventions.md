@@ -1,6 +1,6 @@
 > Note: this information only applies to the [[annotation system]]!
 
-# Naming conventions
+## Using naming conventions
 
 You might not want your configuration to use the names of the fields in your POJO. By default, fiber applies a `NoNamingConvention`: meaning none of the fields will be renamed when converting a POJO into an IR.
 
