@@ -40,6 +40,6 @@ Afterwards, you can just start using it like any other naming convention:
 ```java
 @Settings(namingConvention = UppercaseConvention.class)
 public class MyConfiguration {
-    private int fooBar = 5;
+    private int fooBar = 5; // will become FOOBAR in the configuration
 }
 ```
