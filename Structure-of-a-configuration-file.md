@@ -2,7 +2,7 @@ As intermediary for configuration files, fiber uses a tree called the IR (_immed
 
 Let's first take a look at how such a tree is built. Later we will see how fiber can interact with your IR and how others can interact with it.
 
-## Building the IR
+# Building the IR
 
 Suppose we're making a small mod: it has a feature named `op_feature` some server owners may want to disable, and some visual elements the user may want to tweak. All of our visual elements go in a category 'gui', making the configuration easy to navigate.
 
@@ -21,7 +21,7 @@ A JSON representation of this configuration may look like this:
 
 Let's get around to specifying the same configuration, but using fiber's IR!
 
-### Using builders
+## Using builders
 
 Builders are the primary way to compose an IR. Everything starts with a `ConfigTreeBuilder`:
 
@@ -79,3 +79,74 @@ ConfigBranch root = ConfigTree.builder()
         .finishBranch()
         .build();
 ```
+
+## Using annotations
+
+Fiber also supports defining your IR in a POJO, optionally annotated with all the necessary metadata. This does the heavy lifting (builders) for you, but has some [[caveats|Beware of annotations]] as well.
+
+### Creating the class
+
+Start off by making a new class. It doesn't need to extend or implement anything.
+```java
+class MyConfigution { }
+```
+
+To add `op_feature` to our configuration, declare a new field of type `boolean` and value `false`.
+
+```java
+class MyConfiguration {
+    boolean op_feature = false;
+}
+```
+
+Creating the `gui` branch is a little trickier. We'll have to create another class for the settings belonging in `gui`, and declare another field for the actual branch itself.
+
+```java
+class MyConfiguration {
+    boolean op_feature = false;
+
+    @Setting.Group
+    GuiBranch branch;
+
+    class GuiBranch {
+        boolean flickering_lights = false;
+        int space_between_buttons = 10;
+        String title = "Config";
+    }
+}
+```
+
+The `Setting.Group` annotation marks that fiber should treat that field as a branch, and not as a setting.
+
+Lovely - our class now represents our configuration file, but there's some obvious faults: we can't do anything with it yet because it's not an IR, and the naming isn't very java-esque.
+We'll talk about converting it to an IR later, let's fix the naming first.
+
+### Renaming fields
+
+If you'd like to rename one field, annotate the field with `Setting` and provide a `name`:
+```java
+@Setting(name = "flickering_lights")
+boolean flickeringLights = false;
+```
+
+#### Naming conventions
+
+This way of renaming a predictable naming scheme isn't very elegant though. Instead, use fiber's built-in naming conventions!
+Annotate `MyConfiguration` with `Settings`, and provide a `namingConvention`.
+```java
+@Settings(namingConvention = SettingNamingConvention.SNAKE_CASE)
+class MyConfiguration {
+...
+```
+
+Specifying a naming convention tells fiber to run every setting's name through the specified formatter, and use those names instead.
+
+For example, `SettingNamingConvention.SNAKE_CASE` produces the following names:
+
+|Field name|Formatted name|
+|-|-|
+|fooBar|foo_bar|
+|example|example|
+|aVeryLongName|a_very_long_name|
+
+Fields that received a custom name through their `Setting` annotation have higher authority than the naming convention: they will not be ran through the formatter.
