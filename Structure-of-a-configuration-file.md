@@ -129,9 +129,10 @@ If you'd like to rename one field, annotate the field with `Setting` and provide
 boolean flickeringLights = false;
 ```
 
+This way of renaming a predictable naming scheme isn't very elegant though. Instead, use fiber's built-in naming conventions!
+
 #### Naming conventions
 
-This way of renaming a predictable naming scheme isn't very elegant though. Instead, use fiber's built-in naming conventions!
 Annotate `MyConfiguration` with `Settings`, and provide a `namingConvention`.
 ```java
 @Settings(namingConvention = SettingNamingConvention.SNAKE_CASE)
