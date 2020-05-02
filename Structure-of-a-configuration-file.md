@@ -132,7 +132,7 @@ This way of renaming a predictable naming scheme isn't very elegant though. Inst
 
 Annotate `MyConfiguration` with `Settings`, and provide a `namingConvention`.
 ```java
-@Settings(namingConvention = SettingNamingConvention.SNAKE_CASE)
+@Settings(namingConvention = SnakeCaseConvention.class)
 class MyConfiguration {
 ...
 ```
@@ -148,3 +148,34 @@ For example, `SettingNamingConvention.SNAKE_CASE` produces the following names:
 |aVeryLongName|a_very_long_name|
 
 Fields that received a custom name through their `Setting` annotation have higher authority than the naming convention: they will not be ran through the formatter.
+
+With the new naming convention, we can use normal names for our fields:
+
+```java
+@Settings(namingConvention = SnakeCaseConvention.class)
+class MyConfiguration {
+    boolean opFeature = false;
+
+    @Setting.Group
+    GuiBranch branch;
+
+    class GuiBranch {
+        boolean flickeringLights = false;
+        int spaceBetweenButtons = 10;
+        String title = "Config";
+    }
+}
+```
+
+### The IR
+
+Create a builder and use the `applyFromPojo` method:
+
+```java
+MyConfiguration configuration = new MyConfiguration();
+ConfigTree tree = ConfigTree.builder()
+        .applyFromPojo(configuration)
+        .build();
+```
+
+That's it! You'll be able to use `tree` like any other IR, and any changes made to your settings will be set in the POJO as well. However, you may not modify the POJO directly - fiber can not pick up changes you make to the POJO. 
